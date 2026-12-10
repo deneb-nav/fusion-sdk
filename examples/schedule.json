@@ -1,0 +1,11 @@
+{
+  "coin": 0,
+  "period_secs": 420,
+  "pool": 10000000000000000000,
+  "period_cap": 8000000000000000000,
+  "recipients": [
+    { "to": "Mx8cd6c7d8f4af2de8368651dd9698f303461d4d76", "kind": { "Fixed": 2000000000000000000 } },
+    { "to": "Mx3831ded9f914970c7b7e422b50119935fe734c97", "kind": { "ShareBps": 5000 } }
+  ],
+  "max_periods": 3
+}

@@ -1,0 +1,40 @@
+[package]
+name = "fusion_agent"
+description = "Adapter: ICP canister that owns a native Minter address via threshold ECDSA and signs only policy-authorized operations on the Minter network fixed at build time."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+# EXPECTED_NETWORK and RPC_BASE (a Minter node you trust, https) are required at build time (no default). Example:
+#   EXPECTED_NETWORK=<network> RPC_BASE=https://<minter-node> cargo test --workspace --features fusion-signing/local-signer
+#   EXPECTED_NETWORK=<network> RPC_BASE=https://<minter-node> cargo build -p fusion_agent --target wasm32-unknown-unknown --release --locked
+
+[features]
+# ICP mainnet build: HTTPS outcalls with pricing v2 (ic-cdk HttpRequest builder, cost via
+# ic0.cost_http_request_v2). The local dfx 0.33.1 replica only supports the raw v1 call.
+# This flag is about the ICP replica, not about which Minter network is signed for;
+# that is EXPECTED_NETWORK.
+icp-mainnet = []
+
+[dependencies]
+minter-tx = { path = "../../crates/minter-tx", features = ["candid"] }
+fusion-signing = { path = "../../crates/fusion-signing" }
+fusion-ops = { path = "../../crates/fusion-ops", features = ["candid"] }
+fusion-policy = { path = "../../crates/fusion-policy", features = ["candid"] }
+fusion-access = { path = "../../crates/fusion-access", features = ["candid"] }
+fusion-preflight = { path = "../../crates/fusion-preflight" }
+serde_json = { workspace = true }
+ic-cdk = "0.20"
+ic-cdk-management-canister = "0.3"
+candid = { workspace = true }
+serde = { workspace = true }
+hex = { workspace = true }
+ic-cdk-timers = "1.0"
+
+[dev-dependencies]
+fusion-signing = { path = "../../crates/fusion-signing", features = ["local-signer"] }

@@ -1,0 +1,25 @@
+[package]
+name = "minter-tx"
+description = "Domain: Minter transaction codec (RLP, signing hash, signature assembly, address). Pure, no IO, no IC deps."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Serde (de)serialisation of Address ("Mx…" string) and CoinId (number) for state/journals.
+serde = ["dep:serde"]
+# Candid types: Address as `text` ("Mx…"), CoinId as `nat32`. Implies serde.
+candid = ["serde", "dep:candid"]
+
+[dependencies]
+candid = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+k256 = { workspace = true }
+sha3 = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,21 @@
+[package]
+name = "fusion-signing"
+description = "Application layer: signer port (tECDSA abstraction) + Minter signing service that only signs an Authorization. No IC deps."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Local in-memory key adapter: TESTS / DEV ONLY, never compiled into the canister.
+local-signer = ["dep:sha3"]
+
+[dependencies]
+minter-tx = { path = "../minter-tx" }
+fusion-policy = { path = "../fusion-policy" }
+k256 = { workspace = true }
+sha3 = { workspace = true, optional = true }
+
+[dev-dependencies]
+hex = { workspace = true }
+serde_json = { workspace = true }

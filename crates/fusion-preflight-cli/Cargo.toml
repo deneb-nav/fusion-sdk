@@ -1,0 +1,21 @@
+[package]
+name = "fusion-preflight-cli"
+description = "Adapter: `fusion-preflight` command line. Reads the canister's get_preflight_observed output (Candid text), an expected-config file and external facts; prints a report; exit code 1 on any FAIL. Read-only."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "fusion-preflight"
+path = "src/main.rs"
+
+[dependencies]
+fusion-preflight = { path = "../fusion-preflight" }
+candid = { workspace = true }
+candid_parser = "0.4.3"
+serde_json = { workspace = true }
+
+[dev-dependencies]
+fusion-policy = { path = "../fusion-policy", features = ["candid"] }
+minter-tx = { path = "../minter-tx", features = ["candid"] }

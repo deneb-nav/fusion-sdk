@@ -1,0 +1,36 @@
+{
+  "network": "<FILL: live /status.network of Minter mainnet, read right before the build>",
+  "icp_mainnet": true,
+  "rpc_base": "<FILL: https base URL of the Minter mainnet node compiled into the wasm>",
+  "profile": "mainnet",
+  "key_name": "key_1",
+  "wasm_sha256": "<FILL: sha256 printed by tools/build-wasm-linux.sh>",
+  "owner": "<FILL: owner principal>",
+  "pauser": "<FILL: ops identity principal, not the owner>",
+  "controllers": ["<FILL: controller 1>", "<FILL: controller 2>"],
+  "pause": "Paused",
+  "fresh": true,
+  "coin": 0,
+  "per_tx": "10",
+  "daily": "700",
+  "gas_reserve_per_tx": "200",
+  "max_payload_bytes": 32,
+  "payout_allowlist": ["<FILL: vendor address 1 (Mx...)>", "<FILL: vendor address 2 (Mx...)>"],
+  "vendor_policy": {
+    "vendors": [
+      { "address": "<FILL: vendor address 1 (Mx...)>", "name": "<FILL>", "daily": "15", "monthly": "40" },
+      { "address": "<FILL: vendor address 2 (Mx...)>", "name": "<FILL>", "daily": "15", "monthly": "40" }
+    ],
+    "total_daily": "25",
+    "total_monthly": "80",
+    "approval_threshold": "5"
+  },
+  "cycles_daily_limit": "200000000000",
+  "min_cycles_balance": "1500000000000",
+  "funding": {
+    "address": "<FILL: agent Mx... address, published before funding>",
+    "amount": "1000",
+    "max_amount": "1000",
+    "phase": "before_funding"
+  }
+}

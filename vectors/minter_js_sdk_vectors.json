@@ -1,0 +1,254 @@
+{
+  "generator": "minter-js-sdk@0.46.2 + minterjs-tx@12.0.3 (ref-js/gen-vectors.cjs)",
+  "note": "Throwaway keys = sha256(\"deneb-fusion-poc-test-key:<label>\"). Not real keys.",
+  "addresses": [
+    {
+      "private_key": "27efb4a694b0c096a52bbc3fe12507ae10c322251b4e568dc6194d825b09fa95",
+      "public_key_uncompressed": "0498caa3e7828790fbb670a291d4018d6186ca1dc5646ee0702c9590c2e06099a58c2a51b6cbf6731f30e233cd9eafe05fd24d964c681d728940a6199aaa5eb2f4",
+      "address": "Mxa88ad7ba5d6bd7d9fcf09bf43970532546ae3879"
+    },
+    {
+      "private_key": "680dbc960171a0e6cf8c5d323ace57123321c15c586c0d78d99aa48b4f6304fb",
+      "public_key_uncompressed": "04c017cea686339cb662d57a5014876091060362013bc2f7287bd2df1d7f4568cbba6efb132663d120d9538d40da7694331da29ba83b04978fccf21433bcc7f6ca",
+      "address": "Mx22c5d9224606831d33137d63f516ce319338d44f"
+    },
+    {
+      "private_key": "24ea3baaad62a9c0bf59e605e19360c17b1ea375b3d73f4a3ff525d970e77a60",
+      "public_key_uncompressed": "044f517be0558adfffdf82aa049476c90410d74dffed172c148c3b1fbd60aa0a3d4baa7fa49addc814c31ccb257f6eb38a12af7f1a1d553f43f89a975a1756a018",
+      "address": "Mx9d7d1ca500023e01cc01bcea6047efc1e2ff5bce"
+    },
+    {
+      "private_key": "b19178916cf02ad5277262aa4693190a6610596ff59a73e2535a0bfa07b17219",
+      "public_key_uncompressed": "04f1ef7f8bb9990eaf90bce60ef0ac10392cb32148c198168500d822a69987ceac8ed06fa8bad89e4e0e92f48ab7fddc726da1e99aa11f5ee45948f74d73e5a81d",
+      "address": "Mx9457e73bbb4811a52c776e37964405766979406c"
+    },
+    {
+      "private_key": "92bd7394536ea920ab5996636348f3aab65f7668f225a35a8fb2a503adddfb1f",
+      "public_key_uncompressed": "048d8b74aed89b8cfb095a27d37026f93802ad6ff3351c8042e85e9dd7ce00552461074e3a44d10c18d4ed56fa7fb6ffdaab851855263bd16d395117b0481d8eda",
+      "address": "Mx047f6a5447783b9c4c761db016d112c9e1331116"
+    },
+    {
+      "private_key": "a9f497dbc1eb283009a290d2f16d3362bb1238bb59a795f0a219495f1b828237",
+      "public_key_uncompressed": "0400a87876c9f6a4c1a26a238b554b32dee754e94549e04e6f87d0ff942c2d03d6b6b0e257f8011046001f56b68d62ea828f732ab523d529947f3c586edb53afb2",
+      "address": "Mxb51b1b96adb264f7965840b771a4a987e03a4f7f"
+    },
+    {
+      "private_key": "e1dd37b20202fe099a0d2fdfeba7f3a9a8ec1ee0dd47ed8201078053eacb8b2d",
+      "public_key_uncompressed": "046698416fd023559f5032efe6fa912eccac27f96374bf61f7762017d6348029a2e556b468ede555e1c679c9a8496ddfe6b7f12b6d318bc8244380d866f8ab7160",
+      "address": "Mxf349c1fb31d6b001e625ea57497d77fec3b05532"
+    },
+    {
+      "private_key": "04f47a85275652249ccaa9186ac0e925cfd32f47ced0b6aebda5ae7033332f12",
+      "public_key_uncompressed": "049361cde3b479a863ff99f501f389249b10243887dbd5d6a953e147526d3bb22cb6bc9be23bf5fff93a237e0bc66d3873cd919c6250f64d8e824a8c71baa0cf81",
+      "address": "Mx10adc8952b63bd8f73f23057751013d523c777c0"
+    }
+  ],
+  "signer": {
+    "private_key": "84d994de109196ec24fec096744b5d6294db39f2e2387ae840f48eb276d04cfb",
+    "address": "Mx09c4e490d0a44d28f301008e56898e288147bb32"
+  },
+  "txs": [
+    {
+      "name": "send_bip_testnet_basic",
+      "nonce": 1,
+      "chain_id": 2,
+      "gas_price": 1,
+      "gas_coin": 0,
+      "type": 1,
+      "data": {
+        "to": "Mx22c5d9224606831d33137d63f516ce319338d44f",
+        "value_pip": "1500000000000000000",
+        "coin": 0
+      },
+      "payload_utf8": "",
+      "data_rlp": "df809422c5d9224606831d33137d63f516ce319338d44f8814d1120d7b160000",
+      "sign_hash": "41113f830f733e3b3491d3ca6d7a512580a0522db8e9f652be66ef40e273c2b0",
+      "signed_tx": "f8700102018001a0df809422c5d9224606831d33137d63f516ce319338d44f8814d1120d7b160000808001b845f8431ca0da27df7bf1108caa67ab07f9461206a966ea467c68616b38eb2e20e49ef35972a039764514080defbeec3177a1c61a2f805a6b183c54fabf93761671d9047f71be",
+      "signature_data": "f8431ca0da27df7bf1108caa67ab07f9461206a966ea467c68616b38eb2e20e49ef35972a039764514080defbeec3177a1c61a2f805a6b183c54fabf93761671d9047f71be",
+      "sender_recovered_by_sdk": "Mx09c4e490d0a44d28f301008e56898e288147bb32",
+      "decoded_ok": true
+    },
+    {
+      "name": "send_zero_value_payload",
+      "nonce": 7,
+      "chain_id": 2,
+      "gas_price": 1,
+      "gas_coin": 0,
+      "type": 1,
+      "data": {
+        "to": "Mx22c5d9224606831d33137d63f516ce319338d44f",
+        "value_pip": "0",
+        "coin": 0
+      },
+      "payload_utf8": "deneb-fusion poc",
+      "data_rlp": "d7809422c5d9224606831d33137d63f516ce319338d44f80",
+      "sign_hash": "6dcd78462bb00f65edf4d205518f75cb4080a3f060bb8a271d449812f1bbff8d",
+      "signed_tx": "f878070201800198d7809422c5d9224606831d33137d63f516ce319338d44f809064656e65622d667573696f6e20706f638001b845f8431ca01ee9fe1b0163a0d58435f2b60c370c29a2f5e1748b1657a86900d848dfc88fcea069e29c81aa464e15b1ca2a4e1694adf4291827d3297865544ba8035ad1eb7003",
+      "signature_data": "f8431ca01ee9fe1b0163a0d58435f2b60c370c29a2f5e1748b1657a86900d848dfc88fcea069e29c81aa464e15b1ca2a4e1694adf4291827d3297865544ba8035ad1eb7003",
+      "sender_recovered_by_sdk": "Mx09c4e490d0a44d28f301008e56898e288147bb32",
+      "decoded_ok": true
+    },
+    {
+      "name": "send_custom_coin_gascoin",
+      "nonce": 300,
+      "chain_id": 2,
+      "gas_price": 5,
+      "gas_coin": 1993,
+      "type": 1,
+      "data": {
+        "to": "Mx22c5d9224606831d33137d63f516ce319338d44f",
+        "value_pip": "123456000000000000000001",
+        "coin": 1993
+      },
+      "payload_utf8": "",
+      "data_rlp": "e38207c99422c5d9224606831d33137d63f516ce319338d44f8a1a24902bee1421000001",
+      "sign_hash": "fc0923cdc989f0c24aea693c045abb35e61af8c4c72191ee64b29f58471206b5",
+      "signed_tx": "f87882012c02058207c901a4e38207c99422c5d9224606831d33137d63f516ce319338d44f8a1a24902bee1421000001808001b845f8431ca0514e156207ad4fc8a03641fce6aee7a02ad57a20dd1c8a4eeab8ca2a0becfca8a016facf1dd1b0e60949e79e996027224518929e1902301552c2fc13140dc3a252",
+      "signature_data": "f8431ca0514e156207ad4fc8a03641fce6aee7a02ad57a20dd1c8a4eeab8ca2a0becfca8a016facf1dd1b0e60949e79e996027224518929e1902301552c2fc13140dc3a252",
+      "sender_recovered_by_sdk": "Mx09c4e490d0a44d28f301008e56898e288147bb32",
+      "decoded_ok": true
+    },
+    {
+      "name": "send_large_nonce_utf8_payload",
+      "nonce": 16777216,
+      "chain_id": 2,
+      "gas_price": 1,
+      "gas_coin": 0,
+      "type": 1,
+      "data": {
+        "to": "Mx22c5d9224606831d33137d63f516ce319338d44f",
+        "value_pip": "1",
+        "coin": 0
+      },
+      "payload_utf8": "оплата заказа #42",
+      "data_rlp": "d7809422c5d9224606831d33137d63f516ce319338d44f01",
+      "sign_hash": "c417d718f87d1512acbf1ad652ac1548c266196140c7233eace7c61a676067b3",
+      "signed_tx": "f88984010000000201800198d7809422c5d9224606831d33137d63f516ce319338d44f019dd0bed0bfd0bbd0b0d182d0b020d0b7d0b0d0bad0b0d0b7d0b0202334328001b845f8431ba0a9f293d3fa3203e281489de0b2ae52fda09d6470c1594c8751303c40924f59a1a0161fc52de543642c2432aee2d99a4b30ccfd590ca260e6884abcf9e968028213",
+      "signature_data": "f8431ba0a9f293d3fa3203e281489de0b2ae52fda09d6470c1594c8751303c40924f59a1a0161fc52de543642c2432aee2d99a4b30ccfd590ca260e6884abcf9e968028213",
+      "sender_recovered_by_sdk": "Mx09c4e490d0a44d28f301008e56898e288147bb32",
+      "decoded_ok": true
+    },
+    {
+      "name": "send_mainnet_chainid_codec_only",
+      "nonce": 1,
+      "chain_id": 1,
+      "gas_price": 1,
+      "gas_coin": 0,
+      "type": 1,
+      "data": {
+        "to": "Mx22c5d9224606831d33137d63f516ce319338d44f",
+        "value_pip": "1000000000000000000",
+        "coin": 0
+      },
+      "payload_utf8": "",
+      "data_rlp": "df809422c5d9224606831d33137d63f516ce319338d44f880de0b6b3a7640000",
+      "sign_hash": "d8fa9cb8b517653ab398c22aff37f148a2aad8c03dfc9f6b97228fb63814dbdd",
+      "signed_tx": "f8700101018001a0df809422c5d9224606831d33137d63f516ce319338d44f880de0b6b3a7640000808001b845f8431ca0f2178fb7cac5eef4898bd381fb1075833daffc8f4302f18f5b5c4aa7b3a8c647a020cbe75e0248df84fc99bc8cecfc310f3d281ac9e82c2381f5470caf994cfa78",
+      "signature_data": "f8431ca0f2178fb7cac5eef4898bd381fb1075833daffc8f4302f18f5b5c4aa7b3a8c647a020cbe75e0248df84fc99bc8cecfc310f3d281ac9e82c2381f5470caf994cfa78",
+      "sender_recovered_by_sdk": "Mx09c4e490d0a44d28f301008e56898e288147bb32",
+      "decoded_ok": true
+    },
+    {
+      "name": "sell_bonding_min_buy",
+      "nonce": 2,
+      "chain_id": 2,
+      "gas_price": 1,
+      "gas_coin": 0,
+      "type": 2,
+      "data": {
+        "coinToSell": 0,
+        "valueToSell_pip": "10000000000000000000",
+        "coinToBuy": 1993,
+        "minimumValueToBuy_pip": "9500000000000000000"
+      },
+      "payload_utf8": "",
+      "data_rlp": "d680888ac7230489e800008207c98883d6c7aab6360000",
+      "sign_hash": "dd82b839d2647cf592c1a753bc3c77f171cfb036615f9c2237be238a56dc4e41",
+      "signed_tx": "f867020201800297d680888ac7230489e800008207c98883d6c7aab6360000808001b845f8431ba0d44d48e11a40134b105fd6fed00115a6b991e1e63d41cd617c08ae93fc4c0a29a02aa8ec5b5327ea354357a3f7a4de9b2ca450ded3e680bba63bb17458cf48977c",
+      "signature_data": "f8431ba0d44d48e11a40134b105fd6fed00115a6b991e1e63d41cd617c08ae93fc4c0a29a02aa8ec5b5327ea354357a3f7a4de9b2ca450ded3e680bba63bb17458cf48977c",
+      "sender_recovered_by_sdk": "Mx09c4e490d0a44d28f301008e56898e288147bb32",
+      "decoded_ok": true
+    },
+    {
+      "name": "sell_swap_pool_min_buy",
+      "nonce": 3,
+      "chain_id": 2,
+      "gas_price": 1,
+      "gas_coin": 0,
+      "type": 23,
+      "data": {
+        "coins": [
+          0,
+          1993
+        ],
+        "valueToSell_pip": "100000000000000000000",
+        "minimumValueToBuy_pip": "42123000000000000000"
+      },
+      "payload_utf8": "",
+      "data_rlp": "d9c4808207c989056bc75e2d6310000089024892f552a1c78000",
+      "sign_hash": "03fa6064a54c8000943289fea72943d7d567e9ab3426867b2d62bf03f1d782ab",
+      "signed_tx": "f86a03020180179ad9c4808207c989056bc75e2d6310000089024892f552a1c78000808001b845f8431ba095429ea4ecc3f7ff485faaaf7a6a81a90521bd34648b57f1b020bb52610aea85a0267c7ba82fc48103cb067c170db81d4f4b431c3ed4b07517a45a3e1b0a3bca4d",
+      "signature_data": "f8431ba095429ea4ecc3f7ff485faaaf7a6a81a90521bd34648b57f1b020bb52610aea85a0267c7ba82fc48103cb067c170db81d4f4b431c3ed4b07517a45a3e1b0a3bca4d",
+      "sender_recovered_by_sdk": "Mx09c4e490d0a44d28f301008e56898e288147bb32",
+      "decoded_ok": true
+    },
+    {
+      "name": "sell_swap_pool_multihop_zero_min",
+      "nonce": 4,
+      "chain_id": 2,
+      "gas_price": 1,
+      "gas_coin": 0,
+      "type": 23,
+      "data": {
+        "coins": [
+          1993,
+          0,
+          2065
+        ],
+        "valueToSell_pip": "5000000000000000000",
+        "minimumValueToBuy_pip": "0"
+      },
+      "payload_utf8": "",
+      "data_rlp": "d2c78207c980820811884563918244f4000080",
+      "sign_hash": "a1def7b2d2f3d1dd67dfc33f69ef3c88ba45611367cbba1d69ec012ba502c7a9",
+      "signed_tx": "f863040201801793d2c78207c980820811884563918244f4000080808001b845f8431ba0a37c92d913d332948d0fa62558a0f0104656283f1288e9774a01ef35f52ef8f2a0758b77e73f74fb295e50f01a5e7ff932ff49fedf342e18825f8249488f4e9cd1",
+      "signature_data": "f8431ba0a37c92d913d332948d0fa62558a0f0104656283f1288e9774a01ef35f52ef8f2a0758b77e73f74fb295e50f01a5e7ff932ff49fedf342e18825f8249488f4e9cd1",
+      "sender_recovered_by_sdk": "Mx09c4e490d0a44d28f301008e56898e288147bb32",
+      "decoded_ok": true
+    },
+    {
+      "name": "multisend_three_mixed_coins",
+      "nonce": 9,
+      "chain_id": 1,
+      "gas_price": 1,
+      "gas_coin": 0,
+      "type": 13,
+      "data": {
+        "list": [
+          {
+            "to": "Mx22c5d9224606831d33137d63f516ce319338d44f",
+            "coin": 0,
+            "value_pip": "1000000000000000000"
+          },
+          {
+            "to": "Mx9d7d1ca500023e01cc01bcea6047efc1e2ff5bce",
+            "coin": 0,
+            "value_pip": "2500000000000000000"
+          },
+          {
+            "to": "Mx9457e73bbb4811a52c776e37964405766979406c",
+            "coin": 1993,
+            "value_pip": "10000000000000000"
+          }
+        ]
+      },
+      "payload_utf8": "deneb-fusion multisend",
+      "data_rlp": "f863f861df809422c5d9224606831d33137d63f516ce319338d44f880de0b6b3a7640000df80949d7d1ca500023e01cc01bcea6047efc1e2ff5bce8822b1c8c1227a0000e08207c9949457e73bbb4811a52c776e37964405766979406c872386f26fc10000",
+      "sign_hash": "b8aceb50f0bf3069b10ec6d25829e3254cb7faf975d60f41d337009a12cb4c4c",
+      "signed_tx": "f8cc090101800db865f863f861df809422c5d9224606831d33137d63f516ce319338d44f880de0b6b3a7640000df80949d7d1ca500023e01cc01bcea6047efc1e2ff5bce8822b1c8c1227a0000e08207c9949457e73bbb4811a52c776e37964405766979406c872386f26fc100009664656e65622d667573696f6e206d756c746973656e648001b845f8431ca03143bf8ba64df4cd3c1ee93dae7f5b0d6c0af0e208cce4be21704d8f0f47d4f5a04d8af7bb7d1f834d68c0edf18883ca5b9e3b99f879158f644d26c9527fa8b67e",
+      "signature_data": "f8431ca03143bf8ba64df4cd3c1ee93dae7f5b0d6c0af0e208cce4be21704d8f0f47d4f5a04d8af7bb7d1f834d68c0edf18883ca5b9e3b99f879158f644d26c9527fa8b67e",
+      "sender_recovered_by_sdk": "Mx09c4e490d0a44d28f301008e56898e288147bb32",
+      "decoded_ok": true
+    }
+  ]
+}

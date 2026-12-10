@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "canisters": {
+    "fusion_agent": {
+      "type": "rust",
+      "package": "fusion_agent",
+      "candid": "canisters/fusion_agent/fusion_agent.did"
+    }
+  },
+  "output_env_file": ".env"
+}

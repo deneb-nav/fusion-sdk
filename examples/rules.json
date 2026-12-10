@@ -1,0 +1,26 @@
+{
+  "policy": {
+    "limits": [
+      { "coin": 0,    "per_tx": 1000000000000000000000, "daily": 5000000000000000000000 },
+      { "coin": 1993, "per_tx": 20000000000000000,      "daily": 50000000000000000 }
+    ],
+    "payout_allowlist": [
+      "Mx8cd6c7d8f4af2de8368651dd9698f303461d4d76",
+      "Mx3831ded9f914970c7b7e422b50119935fe734c97"
+    ],
+    "max_slippage_bps": 300,
+    "swap_floors": [
+      { "coin_in": 0, "coin_out": 1993, "min_out_per_coin_in": 70000000000000 }
+    ],
+    "gas_reserve_per_tx": 250000000000000000000,
+    "max_payload_bytes": 32
+  },
+  "split": {
+    "payout_coin": 1993,
+    "shares": [
+      { "to": "Mx8cd6c7d8f4af2de8368651dd9698f303461d4d76", "bps": 7000 },
+      { "to": "Mx3831ded9f914970c7b7e422b50119935fe734c97", "bps": 3000 }
+    ],
+    "threshold": 5000000000000000
+  }
+}

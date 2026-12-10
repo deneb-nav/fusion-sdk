@@ -1,0 +1,10 @@
+{
+  "coin": 0,
+  "vendors": [
+    { "address": "Mx8cd6c7d8f4af2de8368651dd9698f303461d4d76", "name": "host",  "daily": 5000000000000000000,  "monthly": 20000000000000000000 },
+    { "address": "Mx3831ded9f914970c7b7e422b50119935fe734c97", "name": "api",   "daily": 15000000000000000000, "monthly": 30000000000000000000 }
+  ],
+  "total_daily": 20000000000000000000,
+  "total_monthly": 40000000000000000000,
+  "approval_threshold": 10000000000000000000
+}

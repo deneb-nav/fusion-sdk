@@ -1,0 +1,578 @@
+type AccessError = variant {
+  // The pauser must be a separate principal from the owner.
+  PauserIsOwner;
+  Unauthorized : record { action : Action; role : Role };
+};
+type Accrual = record {
+  to : text;
+  pending : opt PendingPayout;
+  coin : nat32;
+  paid : nat;
+  accrued : nat;
+};
+type Action = variant {
+  // Anything that leads to a signature or a broadcast (prepare, submit, reconcile, tick).
+  Operate;
+  // Stop switch off. Owner only: the pauser can stop, never restart.
+  Resume;
+  // Stop switch on.
+  Pause;
+  // Address, public key, roles.
+  ReadPublic;
+  // Rules, vendor policy, schedule, cycles budget, invoices, intake.
+  Configure;
+  // Journal, agent state, cycles report, invoices, schedule, rules.
+  ReadPrivate;
+  // Set or clear the pauser.
+  SetPauser;
+};
+type AddressInfo = record {
+  transaction_count : nat64;
+  // pip balances as decimal strings: (coin id, value)
+  balances : vec record { nat32; text };
+};
+type AddressInfoView = record { info : AddressInfo; address : text };
+type AgentStateView = record {
+  day : nat64;
+  intents : nat64;
+  book : PaymentBook;
+  spend : SpendLedger;
+  // every tECDSA request ever issued (evidence: refusals sign nothing)
+  signatures_issued : nat64;
+  pause : PauseState;
+};
+// The build the canister runs.
+type BuildFacts = record {
+  // Base URL of the Minter node the canister talks to (compiled in).
+  rpc_base : text;
+  // `EXPECTED_NETWORK` compiled into the wasm (the network guard).
+  network : text;
+  version : text;
+  // Built with `--features icp-mainnet`.
+  icp_mainnet : bool;
+};
+type CoinLimit = record {
+  // max value of one operation, pip (gas not included)
+  per_tx : nat;
+  coin : nat32;
+  // max total per UTC day, pip (gas included for the gas coin)
+  daily : nat;
+};
+type CostSample = record { kind : text; cycles : nat; latency_ms : nat64 };
+type CostSummary = record {
+  avg_cycles : nat;
+  kind : text;
+  count : nat64;
+  min_ms : nat64;
+  max_ms : nat64;
+  avg_ms : nat64;
+};
+type CyclesReport = record {
+  day : nat64;
+  balance : nat;
+  summary : vec CostSummary;
+  samples : vec CostSample;
+  spent_today : nat;
+  daily_limit : nat;
+};
+type FusionError = variant {
+  // HTTPS outcall / node / parsing problem.
+  Rpc : text;
+  Payments : PaymentsError;
+  Signing : text;
+  // Intent journal (e.g. another intent is still in flight).
+  Journal : OpsError;
+  Invoice : InvoiceError;
+  // Another signing flow or scheduler step is running.
+  Busy : text;
+  // The spending policy refused the operation; nothing was signed.
+  Policy : Violation;
+  // Caller's role may not do this (see `fusion_access::allowed`).
+  Access : AccessError;
+  // Rules / vendor policy / schedule are inconsistent; nothing was changed.
+  Rules : RulesError;
+  NodeCatchingUp;
+  InvalidArgument : text;
+  CyclesBudget : OverBudget;
+  // Scenario 2: vendor budgets refused the invoice payment.
+  Vendor : VendorViolation;
+  // The node is not the expected network: refused before signing.
+  WrongNetwork : record { got : text; expected : text };
+};
+type InitArgs = record {
+  // tECDSA key, required (no default); see `validate_key_name`. Each key gives a different
+  // Minter address.
+  key_name : text;
+  // Optional pause-only principal (none by default). The owner may set or clear it later with `set_pauser`. The pauser can pause, and cannot resume or move funds.
+  pauser : opt principal;
+};
+type IntakeOutcome = variant {
+  New : nat64;
+  Ignored : text;
+  AlreadyKnown : nat64;
+};
+type Intent = record {
+  id : nat64;
+  status : IntentStatus;
+  submit_attempts : nat32;
+  kind : text;
+  history : vec text;
+  signed_tx_hex : text;
+  nonce : nat64;
+  tx_hash : text;
+};
+type IntentStatus = variant {
+  // In a block with a non-zero code. NOT final: Minter sets the nonce only on success, so the
+  // nonce is still free and anyone holding the bytes may re-broadcast them later. Does not
+  // block a new nonce; the next transaction takes the same nonce and, once it lands, drops this
+  // one. `height` is 0 only in journals written before v0.1 review fixes.
+  Failed : record { height : nat64; code : text; message : text };
+  // The owner abandoned an intent whose nonce looked unused. NOT final, for the same reason.
+  Superseded : record { reason : text };
+  // Final: in a block with code 0.
+  Confirmed : record { height : nat64 };
+  Prepared;
+  // CheckTx refused the first broadcast. NOT final: the signed bytes never expire and can
+  // still land (anyone holding them may re-broadcast). Does not block a new nonce.
+  Rejected : record { code : text; message : text };
+  Unknown : record { reason : text };
+  Submitted;
+  // Final: another journal transaction took the same nonce, so these bytes can never land.
+  Dropped : record { reason : text };
+};
+type Invoice = record {
+  id : text;
+  coin : nat32;
+  state : InvoiceState;
+  approved : bool;
+  vendor : text;
+  needs_approval : bool;
+  amount : nat;
+};
+type InvoiceError = variant {
+  BadId : text;
+  DuplicateId : text;
+  NeedsApproval : text;
+  NotApprovable : text;
+  Rejected : text;
+  Unknown : text;
+  PaymentInFlight : record { id : text; intent : nat64 };
+  AlreadyPaid : text;
+};
+type InvoiceState = variant {
+  Paying : record { intent : nat64 };
+  Open;
+  Paid : record { intent : nat64 };
+  Rejected : record { reason : text };
+};
+type InvoicesView = record {
+  ledger : VendorLedger;
+  invoices : vec Invoice;
+  policy : VendorPolicy;
+};
+// The Journal, reduced to what reconciliation needs.
+type JournalFacts = record {
+  intents : nat64;
+  // Highest nonce of a `Confirmed` intent: such a nonce is consumed (a failed tx does not
+  // take it). `None` if there is none.
+  last_consumed_nonce : opt nat64;
+  // Not final yet: in flight, Failed, Rejected or Superseded.
+  in_flight : nat64;
+  unknown : nat64;
+};
+// Where the agent's Minter address comes from. The address is a function of the tECDSA key and
+// this derivation path; the path is persisted and never changes across upgrades.
+type KeyBindingView = record {
+  derivation_path : text;
+  // `true` for a canister deployed by the PoC build (kept on its funded address)
+  legacy : bool;
+  key_name : text;
+};
+type NetworkInfo = record {
+  network : text;
+  version : text;
+  catching_up : bool;
+};
+type OpsError = variant {
+  // The chain contradicts a final status already booked (e.g. a Dropped intent landed).
+  // Never applied silently; the adapter pauses the agent.
+  ReconcileConflict : record { id : nat64; observed : text; booked : text };
+  InvalidTransition : record { id : nat64; from : text; event : text };
+  NotFound : nat64;
+  InFlight : record { id : nat64 };
+};
+type OverBudget = record {
+  kind : text;
+  estimate : nat;
+  spent_today : nat;
+  daily_limit : nat;
+};
+// Stop switch, owned by the access context. Fresh canister: `Paused`.
+type PauseState = variant { Paused; Running };
+type Payment = record {
+  id : nat64;
+  height : nat64;
+  status : PaymentStatus;
+  value : nat;
+  coin : nat32;
+  from : text;
+  tx_hash : text;
+};
+type PaymentBook = record {
+  payments : vec Payment;
+  accruals : vec Accrual;
+  // Only transfers in this coin to the agent's own address are payments.
+  intake_coin : nat32;
+  // Scan cursor: heights ≤ cursor were already scanned.
+  intake_cursor : nat64;
+};
+type PaymentStatus = variant {
+  Swapped : record { out : nat; intent : nat64 };
+  Swapping : record { intent : nat64 };
+  Received;
+};
+type PaymentsError = variant {
+  UnknownPayment : nat64;
+  PayoutInFlight : record { to : text; intent : nat64 };
+  BadAmount : text;
+  NoAccrual : text;
+  BelowThreshold : record { to : text; threshold : nat; accrued : nat };
+  NotReceived : record { id : nat64; status : text };
+};
+type PendingPayout = record { value : nat; intent : nat64 };
+type Policy = record {
+  // Payouts (Send) only to these addresses.
+  payout_allowlist : vec text;
+  // Gas counted into the daily limit of `GAS_COIN` for every signed tx (conservative reserve,
+  // must be ≥ the real network fee). 0 = nothing can be signed.
+  gas_reserve_per_tx : nat;
+  // Max accepted slippage of a swap vs. the quote, bps.
+  max_slippage_bps : nat32;
+  // Longest payload the agent signs, bytes, ≤ `MAX_PAYLOAD_BYTES`. The fee grows with the
+  // payload while the gas reserve is fixed, so the owner sets the cap the reserve covers.
+  // 0 = only an empty payload.
+  max_payload_bytes : nat32;
+  // Deny by default: a swap pair without a floor cannot be swapped.
+  swap_floors : vec SwapFloor;
+  // Deny by default: a coin without a limit cannot be spent (also as gas).
+  limits : vec CoinLimit;
+};
+// Everything the canister reports about itself. Read-only; Owner or Pauser.
+type PreflightObserved = record {
+  key : KeyBindingView;
+  cycles_balance : nat;
+  owner : principal;
+  journal : JournalFacts;
+  cycles_daily_limit : nat;
+  signatures_issued : nat64;
+  build : BuildFacts;
+  pause : PauseState;
+  schedule : ScheduleFacts;
+  vendor_policy : VendorPolicy;
+  pauser : opt principal;
+  rules : Rules;
+};
+type Recipient = record { to : text; kind : ShareKind };
+type Result = variant { Ok : Intent; Err : FusionError };
+type Result_1 = variant { Ok : AddressInfoView; Err : FusionError };
+type Result_10 = variant { Ok : ScheduleView; Err : FusionError };
+type Result_11 = variant { Ok : IntakeOutcome; Err : FusionError };
+type Result_12 = variant { Ok : ScanResult; Err : FusionError };
+type Result_13 = variant { Ok : nat64; Err : FusionError };
+type Result_14 = variant { Ok : NetworkInfo; Err : FusionError };
+type Result_15 = variant { Ok : PauseState; Err : FusionError };
+type Result_16 = variant { Ok : vec Transfer; Err : FusionError };
+type Result_17 = variant { Ok; Err : FusionError };
+type Result_18 = variant { Ok : TickOutcome; Err : FusionError };
+type Result_19 = variant { Ok : RolesView; Err : FusionError };
+type Result_2 = variant { Ok : Invoice; Err : FusionError };
+type Result_20 = variant { Ok : Schedule; Err : FusionError };
+type Result_21 = variant { Ok : VendorPolicy; Err : FusionError };
+type Result_3 = variant { Ok : text; Err : FusionError };
+type Result_4 = variant { Ok : AgentStateView; Err : FusionError };
+type Result_5 = variant { Ok : CyclesReport; Err : FusionError };
+type Result_6 = variant { Ok : InvoicesView; Err : FusionError };
+type Result_7 = variant { Ok : vec Intent; Err : FusionError };
+type Result_8 = variant { Ok : PreflightObserved; Err : FusionError };
+type Result_9 = variant { Ok : Rules; Err : FusionError };
+type Role = variant { Pauser; Anyone; Owner };
+type RolesView = record { owner : principal; pauser : opt principal };
+// Everything the owner edits for the payment agent (scenario 1). Validated as a whole.
+// There is no pause flag here: replacing the rules can never unpause the agent.
+type Rules = record { split : SplitRule; policy : Policy };
+type RulesError = variant {
+  // Scenario 2/3 configuration errors (vendors, schedule): human readable.
+  Invalid : text;
+  // `max_payload_bytes` above `MAX_PAYLOAD_BYTES`.
+  PayloadCap : nat32;
+  DuplicateShare : text;
+  DuplicateCoin : nat32;
+  PayoutCoinWithoutLimit : nat32;
+  SharesSum : nat32;
+  ShareNotAllowlisted : text;
+  ZeroShare : text;
+  PerTxAboveDaily : nat32;
+  Slippage : nat32;
+};
+type Run = record {
+  // 1-based period number since the runner was enabled
+  n : nat32;
+  to : text;
+  // absolute period index (`time / period_secs`)
+  abs : nat64;
+  status : RunStatus;
+  coin : nat32;
+  amount : nat;
+};
+type RunBook = record {
+  // absolute period index at which the runner was enabled (period 1)
+  first_abs : nat64;
+  runs : vec Run;
+  enabled : bool;
+};
+type RunStatus = variant {
+  Skipped : record { reason : text };
+  Paid : record { intent : nat64 };
+  // `attempts` = signatures already tried for this run (kept across failures)
+  InFlight : record { attempts : nat32; intent : nat64 };
+  Pending : record { attempts : nat32 };
+};
+type ScanResult = record {
+  to : nat64;
+  // window (from, to] that was scanned
+  from : nat64;
+  outcomes : vec IntakeOutcome;
+};
+type Schedule = record {
+  // Hard cap of everything paid (or in flight) in one period.
+  period_cap : nat;
+  coin : nat32;
+  // Amount that `ShareBps` recipients split each period.
+  pool : nat;
+  // The runner stops itself after this many periods (cycles safety). 0 = never runs.
+  max_periods : nat32;
+  recipients : vec Recipient;
+  // Period length in seconds of IC time. A period is `floor(time / period_secs)`.
+  period_secs : nat64;
+};
+// Scenario 3: the schedule and its runner. They pay listed addresses with no invoice and no
+// Approval, and the timer restarts itself after an upgrade.
+type ScheduleFacts = record {
+  // The interval timer exists right now.
+  timer_on : bool;
+  max_periods : nat32;
+  recipients : nat64;
+  // Runner state that survives upgrades (`schedule_enable` until `schedule_disable`).
+  runner_enabled : bool;
+  tick_secs : nat64;
+};
+type ScheduleView = record {
+  timer_on : bool;
+  runs : RunBook;
+  schedule : Schedule;
+  tick_secs : nat64;
+  abs_period_now : nat64;
+};
+type Share = record { to : text; bps : nat32 };
+type ShareKind = variant {
+  // bps of the schedule `pool` per period
+  ShareBps : nat32;
+  // fixed amount per period, pip
+  Fixed : nat;
+};
+// Spend per UTC day. Recorded when an operation is signed (conservative: a later rejection
+// does not give the limit back). Gas reserve is recorded under `GAS_COIN`.
+type SpendLedger = record { day : nat64; spent : vec record { nat32; nat } };
+type SplitRule = record {
+  // Coin bought by the swap and paid out to partners.
+  payout_coin : nat32;
+  // Shares in bps, sum = 10 000 (or empty = no splits configured).
+  shares : vec Share;
+  // A partner is paid only when its accrued amount ≥ threshold (saves gas on dust).
+  threshold : nat;
+};
+// Owner-pinned minimum price of a swap pair: at least `min_out_per_coin_in` pip of `coin_out`
+// for each whole coin (10^18 pip) of `coin_in`. Protects `minAmountOut` from a lowered RPC quote.
+type SwapFloor = record {
+  min_out_per_coin_in : nat;
+  coin_in : nat32;
+  coin_out : nat32;
+};
+// What one scheduler step did.
+type TickOutcome = variant {
+  RunnerOff;
+  Error : record { reason : text };
+  // signed, but the broadcast was refused (stays in flight, next tick retries)
+  SubmitRefused : record { intent : nat64; reason : text };
+  // another step is running
+  Busy;
+  // nothing to do now
+  Idle;
+  // an in-flight intent was (re)submitted and/or reconciled
+  Reconciled : record { status : IntentStatus; intent : nat64 };
+  // `max_periods` reached: runner and timer off
+  Finished;
+  // a payout is due but the agent is paused; it stays pending
+  WaitingPaused : record { to : text; period : nat32 };
+  Submitted : record { to : text; period : nat32; intent : nat64 };
+  // not signed (policy, budget, outcall); counts as an attempt
+  NotSigned : record { to : text; period : nat32; reason : text };
+};
+// One recipient in a payout or a Multisend.
+type Transfer = record { to : text; value : nat; coin : nat32 };
+type Vendor = record {
+  name : text;
+  address : text;
+  monthly : nat;
+  // per-vendor budget, pip of `VendorPolicy::coin`
+  daily : nat;
+};
+// Spend per vendor in the current day and budget month. Recorded when an invoice is signed.
+type VendorLedger = record {
+  day : nat64;
+  month : nat64;
+  monthly : vec record { text; nat };
+  daily : vec record { text; nat };
+};
+type VendorPolicy = record {
+  // Per-vendor allowlist with budgets. Deny by default: empty = nobody can be paid.
+  vendors : vec Vendor;
+  // An invoice with amount > threshold needs controller approval before payment. 0 = off.
+  approval_threshold : nat;
+  // Invoices are paid in this coin only.
+  coin : nat32;
+  total_monthly : nat;
+  total_daily : nat;
+};
+type VendorViolation = variant {
+  OverVendorMonthly : record {
+    limit : nat;
+    spent : nat;
+    vendor : text;
+    amount : nat;
+  };
+  OverTotalMonthly : record { limit : nat; spent : nat; amount : nat };
+  ZeroAmount;
+  OverTotalDaily : record { limit : nat; spent : nat; amount : nat };
+  UnknownVendor : record { vendor : text };
+  WrongCoin : record { coin : nat32 };
+  OverVendorDaily : record {
+    limit : nat;
+    spent : nat;
+    vendor : text;
+    amount : nat;
+  };
+};
+type Violation = variant {
+  NoGasReserve;
+  Overflow;
+  // The node's quote is below the owner's pinned floor: wrong/manipulated quote or the market
+  // moved below what the owner accepts. Nothing is signed.
+  QuoteBelowFloor : record { floor : nat; quote : nat };
+  Paused;
+  EmptyBatch;
+  NoMinAmountOut;
+  NotAllowlisted : record { to : text };
+  ZeroValue;
+  SwapOverHardCap : record { cap : nat; value : nat };
+  PayloadTooLong : record { len : nat32; max : nat32 };
+  TooManyRecipients : record { max : nat32; count : nat32 };
+  SlippageTooHigh : record { floor : nat; min_out : nat };
+  CoinNotAllowed : record { coin : nat32 };
+  NoSwapFloor : record { coin_in : nat32; coin_out : nat32 };
+  OverPerTx : record { value : nat; coin : nat32; limit : nat };
+  OverDaily : record {
+    value : nat;
+    coin : nat32;
+    limit : nat;
+    spent_today : nat;
+  };
+};
+service : (InitArgs) -> {
+  // Abandon an Unknown/Prepared intent only if the chain proves its nonce is unused. Owner.
+  abandon_intent : (nat64) -> (Result);
+  // Nonce and balances of the agent address. Owner.
+  address_balance : () -> (Result_1);
+  approve_invoice : (text) -> (Result_2);
+  // Pure decoder: recovers the sender of any single-signed Minter tx (`0x…` hex). Public.
+  decode_sender : (text) -> (Result_3) query;
+  // Owner or pauser.
+  get_agent_state : () -> (Result_4) query;
+  // Cycles budget and measured costs. Owner or pauser.
+  get_cycles_report : () -> (Result_5) query;
+  // Owner or pauser.
+  get_invoices : () -> (Result_6) query;
+  // Every signed operation. Owner or pauser. Only the owner gets `signed_tx_hex`; the pauser
+  // sees hashes and statuses, never broadcastable bytes.
+  get_journal : () -> (Result_7) query;
+  // Where the agent address comes from. Public, read-only, signs nothing: after an upgrade the
+  // Owner can confirm the path did not change (compare with the value before).
+  get_key_binding : () -> (KeyBindingView) query;
+  // The agent's Minter address `Mx…`. Public.
+  get_minter_address : () -> (Result_3);
+  // Everything `fusion-preflight` needs from the canister, in one read-only call. Owner or
+  // Pauser (it contains the private rules). Signs nothing, moves nothing.
+  // Use: `dfx canister --network ic call <id> get_preflight_observed --query` (see
+  // `docs/ops/mainnet-preflight.md`).
+  get_preflight_observed : () -> (Result_8) query;
+  // Compressed SEC1 public key of the agent address, hex. Public.
+  get_public_key_hex : () -> (Result_3);
+  get_roles : () -> (RolesView) query;
+  // Owner or pauser.
+  get_rules : () -> (Result_9) query;
+  // Owner or pauser.
+  get_schedule : () -> (Result_10) query;
+  // Late claim of one payment by tx hash via `/transaction/{hash}` (same dedupe).
+  intake_claim : (text) -> (Result_11);
+  // Detect incoming payments in (cursor, to_height] via `/transactions` and record them.
+  intake_scan : (nat64) -> (Result_12);
+  // Skip history: the scan starts after `height` (forward only). Returns the cursor.
+  intake_skip_to : (nat64) -> (Result_13);
+  // `/status` of the node, canonical. Owner.
+  network_status : () -> (Result_14);
+  // Stop switch on. Owner or pauser. Blocks new signatures and broadcasts (reconcile still works).
+  pause : () -> (Result_15);
+  // Pay an invoice once: pause → invoice state/approval → vendor budgets → base policy → sign → submit.
+  pay_invoice : (text) -> (Result);
+  // Partners whose accrual reached the threshold. Owner or pauser.
+  payouts_due : () -> (Result_16) query;
+  // Batch payout (Minter Multisend). Each recipient is checked (allowlist, per-tx); the daily
+  // limit counts the sum of values plus **one** gas reserve for the whole batch. Vendor
+  // recipients are checked against their budgets and booked in the vendor ledger
+  // (`vendor_gate` / `record_signed`).
+  prepare_multisend : (vec Transfer, text) -> (Result);
+  // Pay a partner everything accrued, if ≥ threshold and the policy allows it.
+  prepare_payout : (text) -> (Result);
+  // Manual send, behind the same policy (allowlist, limits, gas, pause).
+  prepare_send : (text, nat32, nat, text) -> (Result);
+  // Manual direct pool swap, behind the policy: swap cap, limits, gas, pinned floor, slippage.
+  prepare_swap : (nat32, nat32, nat, nat, text) -> (Result);
+  // Swap a received payment into the payout coin through the pool.
+  // minAmountOut = max(slippage floor of the quote, owner-pinned floor); a quote below the pinned
+  // floor is refused (protects against a lowered RPC quote).
+  process_payment : (nat64) -> (Result);
+  // Reconcile by tx hash (never creates a new nonce). Owner. Allowed while paused.
+  reconcile_intent : (nat64) -> (Result);
+  // Register an invoice (dedup by id). Above the approval threshold it waits for `approve_invoice`.
+  register_invoice : (text, text, nat) -> (Result_2);
+  reject_invoice : (text, text) -> (Result_2);
+  // Stop switch off. Owner only; `set_rules` cannot do this.
+  resume : () -> (Result_15);
+  schedule_disable : () -> (Result_17);
+  // Start the runner: period 1 = the current period; one tick every `tick_secs` (≥ 20).
+  schedule_enable : (nat64) -> (Result_17);
+  // One manual scheduler step (same code as the timer). Idempotent by construction.
+  schedule_tick : () -> (Result_18);
+  // Owner sets the per-day cycles budget (0 = nothing).
+  set_cycles_budget : (nat) -> (Result_5);
+  // Owner sets or clears the pause-only principal.
+  set_pauser : (opt principal) -> (Result_19);
+  // Replace the rules as a whole. Cannot unpause (use `resume`).
+  set_rules : (Rules) -> (Result_9);
+  // Replace the schedule. Owner only, and only while the runner is off.
+  set_schedule : (Schedule) -> (Result_20);
+  // Replace the vendor policy; checked together with the rules and the schedule.
+  set_vendor_policy : (VendorPolicy) -> (Result_21);
+  // Broadcast the STORED bytes of an in-flight intent (idempotent re-broadcast). Owner.
+  submit_intent : (nat64) -> (Result);
+}

@@ -1,0 +1,19 @@
+[package]
+name = "fusion-policy"
+description = "Domain: Payment rules — spending policy (per-tx / daily limits, payout allowlist, pause, swap cap, slippage) and payout split rule. Pure, no IO, no clock, no IC deps."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Candid types for the canister interface (domain stays IC-free without it).
+candid = ["dep:candid", "minter-tx/candid"]
+
+[dependencies]
+candid = { workspace = true, optional = true }
+minter-tx = { path = "../minter-tx", features = ["serde"] }
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
