@@ -2,8 +2,6 @@
 
 An ICP canister that owns a native Minter address through threshold ECDSA (secp256k1) and signs **ordinary Minter transactions**, but only those that pass the owner's policy: per-coin limits including gas, payout allowlist, owner-pinned swap price floors, budgets, and a stop switch. Fusion adds programmability. It is not faster than Minter, not a bridge, and not a new token.
 
-Status: **v0.1**. Tested on a test network only (`minter-deneb-testnet-1`). No external audit.
-
 Documentation (Russian): [`docs/`](docs/README.md). Start with [quickstart](docs/quickstart.md), then [api](docs/api.md) and [security](docs/security.md). There is one glossary: [`docs/glossary.md`](docs/glossary.md).
 
 ## Layout (DDD)

@@ -6,7 +6,6 @@
 
 Метки статуса:
 - **[реализовано]** — код и unit-тесты есть;
-- **[проверено на тестнете]** — тот же путь прошёл на тестнете Deneb (PoC этапы 3–5 и прогон SDK v0.1). Внешнего аудита не было;
 - **[планируется]**.
 
 ## 1. Соглашения
@@ -53,8 +52,8 @@ Pauser не может совпадать с owner и не может быть �
 
 | Метод | Тип | Сигнатура | Статус |
 |---|---|---|---|
-| `get_public_key_hex` | update | `() → text` сжатый SEC1-ключ, hex | [проверено на тестнете] |
-| `get_minter_address` | update | `() → text` адрес `Mx…` | [проверено на тестнете] |
+| `get_public_key_hex` | update | `() → text` сжатый SEC1-ключ, hex | [реализовано] |
+| `get_minter_address` | update | `() → text` адрес `Mx…` | [реализовано] |
 | `decode_sender` | query | `(text "0x…") → text` отправитель любой подписанной транзакции | [реализовано] |
 
 Первые два — update-методы: первый вызов идёт к управляющей канистре ICP, дальше ответ берётся из кэша.
@@ -73,19 +72,19 @@ Pauser не может совпадать с owner и не может быть �
 
 | Метод | Тип | Доступ | Сигнатура | Статус |
 |---|---|---|---|---|
-| `intake_skip_to` | update | owner | `(nat64 height) → nat64` новый курсор | [проверено на тестнете] |
-| `intake_scan` | update | owner | `(nat64 to_height) → ScanResult { from; to; outcomes : vec IntakeOutcome }`. Если в окне 20 и больше транзакций, вызов отклоняется: сузьте окно | [проверено на тестнете] |
-| `intake_claim` | update | owner | `(text MtHash) → IntakeOutcome` | [проверено на тестнете] |
+| `intake_skip_to` | update | owner | `(nat64 height) → nat64` новый курсор | [реализовано] |
+| `intake_scan` | update | owner | `(nat64 to_height) → ScanResult { from; to; outcomes : vec IntakeOutcome }`. Если в окне 20 и больше транзакций, вызов отклоняется: сузьте окно | [реализовано] |
+| `intake_claim` | update | owner | `(text MtHash) → IntakeOutcome` | [реализовано] |
 | `process_payment` | update | owner | `(nat64 payment_id) → Intent`. Своп через пул; `minAmountOut` = max(пол проскальзывания от котировки, закреплённый пол пары) | [реализовано] |
 | `payouts_due` | query | owner, pauser | `() → vec Transfer { to; coin; value }` | [реализовано] |
-| `prepare_payout` | update | owner | `(text Mx) → Intent` | [проверено на тестнете] |
+| `prepare_payout` | update | owner | `(text Mx) → Intent` | [реализовано] |
 | `prepare_send` | update | owner | `(to : text, coin : nat32, value : nat, payload : text) → Intent`. Ручная отправка через ту же политику | [реализовано] |
 | `prepare_multisend` | update | owner | `(vec Transfer, payload : text) → Intent`. Пакет выплат (Minter Multisend, тип 0x0D). Каждого получателя проверяет политика; газ резервируется один раз на всю пачку | [реализовано] |
 | `prepare_swap` | update | owner | `(coin_in : nat32, coin_out : nat32, value_in : nat, min_out : nat, payload : text) → Intent`. Ручной своп, прямой маршрут из 2 монет | [реализовано] |
 
 `IntakeOutcome = variant { New : nat64; AlreadyKnown : nat64; Ignored : text }`.
 
-`prepare_*` и `process_payment` **подписывают, но не отправляют**: после них вызывают `submit_intent`. В PoC те же пути назывались `prepare_send_testnet` и `prepare_pool_sell_testnet` и были проверены на тестнете. Типизированные версии там ещё не запускались.
+`prepare_*` и `process_payment` **подписывают, но не отправляют**: после них вызывают `submit_intent`. В PoC те же пути назывались `prepare_send_testnet` и `prepare_pool_sell_testnet`.
 
 ### Журнал и отправка
 
@@ -93,8 +92,8 @@ Pauser не может совпадать с owner и не может быть �
 |---|---|---|---|---|
 | `network_status` | update | owner | `() → NetworkInfo { network; version; catching_up }` | [реализовано] |
 | `address_balance` | update | owner | `() → AddressInfoView { address; info { transaction_count; balances : vec record { nat32; text } } }` | [реализовано] |
-| `submit_intent` | update | owner | `(nat64) → Intent`. Отправляет сохранённые байты (повтор безопасен). Заблокирован на паузе | [проверено на тестнете] |
-| `reconcile_intent` | update | owner | `(nat64) → Intent`. Сверка по хешу. Разрешена и на паузе | [проверено на тестнете] |
+| `submit_intent` | update | owner | `(nat64) → Intent`. Отправляет сохранённые байты (повтор безопасен). Заблокирован на паузе | [реализовано] |
+| `reconcile_intent` | update | owner | `(nat64) → Intent`. Сверка по хешу. Разрешена и на паузе | [реализовано] |
 | `abandon_intent` | update | owner | `(nat64) → Intent`. Только если nonce не использован; статус `Superseded` (не конечный, книги не двигаются) | [реализовано] |
 | `get_journal` | query | owner, pauser | `() → vec Intent`. Pauser получает `signed_tx_hex` пустым | [реализовано] |
 
@@ -112,7 +111,7 @@ Pauser не может совпадать с owner и не может быть �
 
 ### Сценарий 2: оплата услуг в рамках бюджета
 
-Путь проверен на тестнете в PoC (этап 5); типизированная версия — [реализовано].
+Типизированная версия — [реализовано].
 
 | Метод | Тип | Доступ | Сигнатура |
 |---|---|---|---|
@@ -125,7 +124,7 @@ Pauser не может совпадать с owner и не может быть �
 
 ### Сценарий 3: регулярные выплаты по таймеру
 
-Путь проверен на тестнете в PoC (этап 5, 6 выплат); типизированная версия — [реализовано].
+Типизированная версия — [реализовано].
 
 | Метод | Тип | Доступ | Сигнатура |
 |---|---|---|---|
